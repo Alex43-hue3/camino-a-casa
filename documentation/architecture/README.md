@@ -29,7 +29,7 @@ La aplicación existente es Next.js 15 + React 19 + TypeScript. La base inicial 
 | Audio bíblico | Bloqueado | Requiere archivos/proveedor autorizados y reproductor nativo. |
 | Liturgia diaria | Parcial | Fecha local dinámica; sin leccionario oficial conectado. |
 | Oraciones | Parcial | Biblioteca inicial, búsqueda y copia local. |
-| Rosario | Parcial | Misterios, guía paso a paso y avance en localStorage; falta audio y pruebas de dispositivo. |
+| Rosario | Parcial | Misterios, guía paso a paso, contador individual de 59 cuentas y avance en localStorage; falta audio y pruebas de dispositivo. |
 | Notas y favoritos | Parcial | CRUD y colecciones en localStorage; sin cuenta ni sincronización. |
 | Planes de lectura | Pendiente | Sin motor de planes ni progreso real. |
 | Estudios bíblicos | Pendiente | Sin corpus editorial validado. |
