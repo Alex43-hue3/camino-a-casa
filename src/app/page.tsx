@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const sections = [
   {
     number: "01",
@@ -29,15 +31,15 @@ export default function HomePage() {
   return (
     <main>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Camino a casa, inicio">
+        <Link className="brand" href="/" aria-label="Camino a casa, inicio">
           <span className="brand-mark" aria-hidden="true">✦</span>
           <span>CAMINO <i>A CASA</i></span>
-        </a>
+        </Link>
         <nav className="topnav" aria-label="Navegación principal">
-          <a href="/biblia">Biblia</a>
-          <a href="/lecturas">Lecturas</a>
-          <a href="/oraciones">Oraciones</a>
-          <a className="nav-action" href="/mi-camino">Mi camino</a>
+          <Link href="/biblia">Biblia</Link>
+          <Link href="/lecturas">Lecturas</Link>
+          <Link href="/oraciones">Oraciones</Link>
+          <Link className="nav-action" href="/mi-camino">Mi camino</Link>
         </nav>
       </header>
 
@@ -50,8 +52,8 @@ export default function HomePage() {
             Lee, reflexiona y fortalece tu fe, estés donde estés.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="/biblia">Comenzar a leer <span>→</span></a>
-            <a className="text-link" href="/lecturas">Ver lecturas del día</a>
+            <Link className="button button-primary" href="/biblia">Comenzar a leer <span>→</span></Link>
+            <Link className="text-link" href="/lecturas">Ver lecturas del día</Link>
           </div>
           <p className="free-note">Una aplicación gratuita. Un camino para todos.</p>
         </div>
@@ -78,20 +80,20 @@ export default function HomePage() {
 
       <section className="section-grid" aria-label="Secciones principales">
         {sections.map((section) => (
-          <a className="section-card" href={section.href} key={section.number}>
+          <Link className="section-card" href={section.href} key={section.number}>
             <span className="card-number">{section.number}</span>
             <span className="card-arrow" aria-hidden="true">↗</span>
             <h3>{section.title}</h3>
             <p>{section.description}</p>
-          </a>
+          </Link>
         ))}
       </section>
 
       <footer className="footer">
-        <a className="brand footer-brand" href="/">
+        <Link className="brand footer-brand" href="/">
           <span className="brand-mark" aria-hidden="true">✦</span>
           <span>CAMINO <i>A CASA</i></span>
-        </a>
+        </Link>
         <p>Gratuita para todos. Las donaciones son voluntarias.</p>
         <span>© {new Date().getFullYear()} Camino a casa</span>
       </footer>
