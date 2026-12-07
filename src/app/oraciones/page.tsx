@@ -79,7 +79,7 @@ export default function OracionesPage() {
       if (p.step === 6) return { ...p, step: 7 };
       if (p.step === 7 && p.decade < 4) return { ...p, step: 4, decade: p.decade + 1 };
       if (p.step === 7 && p.decade === 4) return { ...p, step: 8 };
-      if (p.step === 8) return { ...p, step: 8 };
+      if (p.step === 8) return { ...p, step: 9 };
       return p;
     });
   }
@@ -126,11 +126,11 @@ export default function OracionesPage() {
           <div className="rosary-progress"><span style={{ width: `${completed ? 100 : Math.round(((progress.decade * 4 + Math.min(progress.step, 8) / 2) / 20) * 100)}%` }} /></div>
           <div className="rosary-card">
             <p className="module-eyebrow">{currentStep < 4 ? "INTRODUCCIÓN" : currentStep === 8 ? "CONCLUSIÓN" : `MISTERIO ${currentDecade + 1} DE 5`}</p>
-            <h3>{currentStep >= 4 && currentStep < 8 ? currentMystery.items[currentDecade] : currentStep === 8 ? "Salve y oración final" : ["Señal de la cruz y Credo", "Padre Nuestro", "Tres Ave Marías", "Gloria"][currentStep]}</h3>
+            <h3>{currentStep >= 4 && currentStep < 8 ? currentMystery.items[currentDecade] : currentStep >= 8 ? "Salve y oración final" : ["Señal de la cruz y Credo", "Padre Nuestro", "Tres Ave Marías", "Gloria"][currentStep]}</h3>
             <p>{currentStep === 0 ? "Comienza haciendo la señal de la cruz y reza el Credo de los Apóstoles." : currentStep === 1 ? "En la cuenta grande, reza el Padre Nuestro." : currentStep === 2 ? "En las tres cuentas pequeñas, reza tres Ave Marías por el aumento de la fe, la esperanza y la caridad." : currentStep === 3 ? "Reza el Gloria." : currentStep === 4 ? "Medita este misterio y contempla su significado en la vida de Jesús y María. Después reza un Padre Nuestro." : currentStep === 5 ? "Reza diez Ave Marías mientras meditas el misterio." : currentStep === 6 ? "Al terminar la decena, reza el Gloria y, si lo acostumbras, la oración de Fátima." : currentStep === 7 ? "Has completado esta decena. Continúa con el siguiente misterio." : "Concluye con la Salve, la oración final y la señal de la cruz."}</p>
             <div className="rosary-actions">
               <span>{completed ? "Rosario completado" : currentStep >= 4 && currentStep <= 7 ? `Decena ${currentDecade + 1} / 5` : "Preparación y conclusión"}</span>
-              <button className="button button-primary" onClick={advanceRosary} disabled={completed || currentStep === 8}>{currentStep === 7 && currentDecade === 4 ? "Concluir Rosario" : currentStep === 8 ? "Finalizado" : "Siguiente paso →"}</button>
+              <button className="button button-primary" onClick={advanceRosary} disabled={completed}>{currentStep === 7 && currentDecade === 4 ? "Ir a la conclusión" : currentStep === 8 ? "Finalizar Rosario" : completed ? "Rosario finalizado" : "Siguiente paso →"}</button>
             </div>
             {currentStep >= 4 && currentStep <= 7 && <p className="mystery-caption">{currentMystery.items[currentDecade]}</p>}
           </div>
