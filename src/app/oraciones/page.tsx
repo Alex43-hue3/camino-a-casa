@@ -25,7 +25,7 @@ const mysteries = {
 } as const;
 
 type MysteryKey = keyof typeof mysteries;
-type RosaryProgress = { mystery: MysteryKey; step: number; decade: number };
+type RosaryProgress = { mystery: MysteryKey; step: number; decade: number; beads: number };
 
 const rosarySteps = [
   "Señal de la cruz y Credo",
@@ -39,7 +39,7 @@ const rosarySteps = [
   "Anunciar el siguiente misterio"
 ];
 
-const initialProgress: RosaryProgress = { mystery: "gozosos", step: 0, decade: 0 };
+const initialProgress: RosaryProgress = { mystery: "gozosos", step: 0, decade: 0, beads: 0 };
 
 export default function OracionesPage() {
   const [selected, setSelected] = useState(prayers[0].title);
@@ -53,7 +53,7 @@ export default function OracionesPage() {
       const stored = window.localStorage.getItem("camino-a-casa:rosary-progress");
       if (stored) {
         const parsed = JSON.parse(stored) as RosaryProgress;
-        if (parsed && parsed.mystery in mysteries && Number.isInteger(parsed.step) && Number.isInteger(parsed.decade)) setProgress(parsed);
+        if (parsed && parsed.mystery in mysteries && Number.isInteger(parsed.step) && Number.isInteger(parsed.decade)) setProgress({ ...parsed, beads: Number.isInteger(parsed.beads) ? Math.min(59, Math.max(0, parsed.beads)) : 0 });
       }
     } catch { /* El almacenamiento puede estar deshabilitado; el Rosario sigue funcionando en memoria. */ }
     setReady(true);
@@ -73,10 +73,10 @@ export default function OracionesPage() {
 
   function advanceRosary() {
     setProgress(p => {
-      if (p.step < 4) return { ...p, step: p.step + 1 };
+      if (p.step < 4) return { ...p, step: p.step + 1, beads: p.beads + (p.step === 1 ? 1 : p.step === 2 ? 3 : 0) };
       if (p.step === 4) return { ...p, step: 5 };
-      if (p.step === 5) return { ...p, step: 6 };
-      if (p.step === 6) return { ...p, step: 7 };
+      if (p.step === 5) return { ...p, step: 6, beads: p.beads + 1 };
+      if (p.step === 6) return { ...p, step: 7, beads: p.beads + 10 };
       if (p.step === 7 && p.decade < 4) return { ...p, step: 4, decade: p.decade + 1 };
       if (p.step === 7 && p.decade === 4) return { ...p, step: 8 };
       if (p.step === 8) return { ...p, step: 9 };
@@ -123,7 +123,7 @@ export default function OracionesPage() {
             {(Object.keys(mysteries) as MysteryKey[]).map(key => <button key={key} className={progress.mystery === key ? "selected" : ""} onClick={() => chooseMystery(key)}>{mysteries[key].title}</button>)}
           </div>
           <p className="mystery-day">Se rezan tradicionalmente: {currentMystery.days}</p>
-          <div className="rosary-progress"><span style={{ width: `${completed ? 100 : Math.round(((progress.decade * 4 + Math.min(progress.step, 8) / 2) / 20) * 100)}%` }} /></div>
+          <div className="rosary-counter"><div><strong>{progress.beads} <small>/ 59</small></strong><span>cuentas de oración completadas</span></div><div className="rosary-progress"><span style={{ width: `${Math.min(100, Math.round((progress.beads / 59) * 100))}%` }} /></div></div>
           <div className="rosary-card">
             <p className="module-eyebrow">{currentStep < 4 ? "INTRODUCCIÓN" : currentStep === 8 ? "CONCLUSIÓN" : `MISTERIO ${currentDecade + 1} DE 5`}</p>
             <h3>{currentStep >= 4 && currentStep < 8 ? currentMystery.items[currentDecade] : currentStep >= 8 ? "Salve y oración final" : ["Señal de la cruz y Credo", "Padre Nuestro", "Tres Ave Marías", "Gloria"][currentStep]}</h3>
@@ -139,7 +139,7 @@ export default function OracionesPage() {
       )}
       <footer className="module-footer">Camino a casa · Gratuita para todos. Las donaciones son voluntarias.</footer>
       <style jsx>{`
-        .module-shell{min-height:100vh;background:#f7f5ef;color:#172238}.module-header{height:76px;background:#101d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,8vw,120px)}.module-back{font-size:13px;color:#e4cf9f}.module-intro{padding:64px 24px 36px;text-align:center;background:linear-gradient(120deg,#101d35,#1a3152);color:white}.module-eyebrow{font-size:10px;letter-spacing:.2em;color:#b99a60;font-weight:700}.module-intro h1{font:500 clamp(38px,5vw,58px)/1.1 'Playfair Display',Georgia,serif;margin:17px 0}.module-intro h1 em,.rosary-topline h2 em{color:#e4cf9f}.module-intro>p:last-child{color:#c4ccda;font-size:14px}.module-tabs{display:flex;justify-content:center;gap:10px;padding:28px 20px}.module-tabs button,.mystery-picker button{border:1px solid #ddd6c8;background:white;color:#526076;padding:12px 18px;border-radius:4px;font:inherit;font-size:12px;cursor:pointer}.module-tabs button.active,.mystery-picker button.selected{background:#101d35;color:#fff;border-color:#101d35}.prayer-layout{max-width:1080px;margin:0 auto 70px;padding:0 22px;display:grid;grid-template-columns:300px 1fr;gap:22px}.prayer-list,.prayer-reading,.rosary-card{background:white;border:1px solid #e9e3d8;border-radius:9px;padding:25px}.prayer-list label{display:block;font-size:12px;font-weight:700;margin-bottom:9px}.prayer-list input{width:100%;padding:12px;border:1px solid #ded9cf;border-radius:4px;font:inherit;font-size:13px}.prayer-options{display:grid;gap:6px;margin-top:15px}.prayer-options button{text-align:left;background:transparent;border:0;border-radius:5px;padding:11px;cursor:pointer;color:#26364e}.prayer-options button.chosen{background:#f3f0e8}.prayer-options small{display:block;color:#8c929e;font-size:10px;margin-top:4px}.prayer-reading{padding:clamp(25px,5vw,55px)}.prayer-reading h2,.rosary-topline h2{font:500 36px 'Playfair Display',Georgia,serif;color:#101d35;margin:13px 0 24px}.prayer-text{font:400 19px/1.95 'Playfair Display',Georgia,serif;color:#38465a;white-space:pre-line}.outline-action,.text-reset{border:1px solid #c7a66a;background:transparent;color:#70572e;border-radius:4px;padding:10px 14px;cursor:pointer;font:inherit;font-size:12px}.rosary-panel{max-width:920px;margin:0 auto 70px;padding:0 22px}.rosary-topline{display:flex;align-items:center;justify-content:space-between;gap:20px}.rosary-topline h2{margin:10px 0 20px}.mystery-picker{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}.mystery-day,.save-note,.module-muted{color:#7b8492;font-size:12px}.rosary-progress{height:5px;background:#e7e2d8;border-radius:9px;margin:25px 0 18px;overflow:hidden}.rosary-progress span{display:block;height:100%;background:#c7a66a;transition:width .2s}.rosary-card{padding:clamp(25px,5vw,48px)}.rosary-card h3{font:500 30px 'Playfair Display',Georgia,serif;color:#101d35;margin:12px 0}.rosary-card>p:not(.module-eyebrow){font-size:15px;line-height:1.9;color:#5b6677;max-width:690px}.rosary-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:30px;padding-top:22px;border-top:1px solid #eee9e0}.rosary-actions>span{font-size:12px;color:#7b8492}.button{border:0;cursor:pointer}.button:disabled{opacity:.5;cursor:not-allowed}.mystery-caption{font-size:12px;color:#9a7a43!important}.save-note{text-align:center;margin-top:16px}.module-footer{text-align:center;padding:25px;background:#101d35;color:#aeb8c8;font-size:11px}@media(max-width:700px){.prayer-layout{grid-template-columns:1fr}.prayer-list{padding:18px}.prayer-reading h2{font-size:30px}.rosary-topline{align-items:flex-start}.mystery-picker button{flex:1 1 42%}.rosary-actions{align-items:flex-start;flex-direction:column}.module-tabs button{flex:1;padding:11px 8px;font-size:11px}}
+        .module-shell{min-height:100vh;background:#f7f5ef;color:#172238}.module-header{height:76px;background:#101d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,8vw,120px)}.module-back{font-size:13px;color:#e4cf9f}.module-intro{padding:64px 24px 36px;text-align:center;background:linear-gradient(120deg,#101d35,#1a3152);color:white}.module-eyebrow{font-size:10px;letter-spacing:.2em;color:#b99a60;font-weight:700}.module-intro h1{font:500 clamp(38px,5vw,58px)/1.1 'Playfair Display',Georgia,serif;margin:17px 0}.module-intro h1 em,.rosary-topline h2 em{color:#e4cf9f}.module-intro>p:last-child{color:#c4ccda;font-size:14px}.module-tabs{display:flex;justify-content:center;gap:10px;padding:28px 20px}.module-tabs button,.mystery-picker button{border:1px solid #ddd6c8;background:white;color:#526076;padding:12px 18px;border-radius:4px;font:inherit;font-size:12px;cursor:pointer}.module-tabs button.active,.mystery-picker button.selected{background:#101d35;color:#fff;border-color:#101d35}.prayer-layout{max-width:1080px;margin:0 auto 70px;padding:0 22px;display:grid;grid-template-columns:300px 1fr;gap:22px}.prayer-list,.prayer-reading,.rosary-card{background:white;border:1px solid #e9e3d8;border-radius:9px;padding:25px}.prayer-list label{display:block;font-size:12px;font-weight:700;margin-bottom:9px}.prayer-list input{width:100%;padding:12px;border:1px solid #ded9cf;border-radius:4px;font:inherit;font-size:13px}.prayer-options{display:grid;gap:6px;margin-top:15px}.prayer-options button{text-align:left;background:transparent;border:0;border-radius:5px;padding:11px;cursor:pointer;color:#26364e}.prayer-options button.chosen{background:#f3f0e8}.prayer-options small{display:block;color:#8c929e;font-size:10px;margin-top:4px}.prayer-reading{padding:clamp(25px,5vw,55px)}.prayer-reading h2,.rosary-topline h2{font:500 36px 'Playfair Display',Georgia,serif;color:#101d35;margin:13px 0 24px}.prayer-text{font:400 19px/1.95 'Playfair Display',Georgia,serif;color:#38465a;white-space:pre-line}.outline-action,.text-reset{border:1px solid #c7a66a;background:transparent;color:#70572e;border-radius:4px;padding:10px 14px;cursor:pointer;font:inherit;font-size:12px}.rosary-panel{max-width:920px;margin:0 auto 70px;padding:0 22px}.rosary-topline{display:flex;align-items:center;justify-content:space-between;gap:20px}.rosary-topline h2{margin:10px 0 20px}.mystery-picker{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}.mystery-day,.save-note,.module-muted{color:#7b8492;font-size:12px}.rosary-counter{display:flex;align-items:center;gap:22px;margin:25px 0 18px}.rosary-counter>div:first-child{min-width:125px}.rosary-counter strong{font:500 25px 'Playfair Display',Georgia,serif;color:#101d35}.rosary-counter strong small{font:400 12px 'DM Sans',Arial,sans-serif;color:#9299a3}.rosary-counter span{display:block;font-size:10px;color:#7b8492;margin-top:3px}.rosary-progress{height:6px;flex:1;background:#e7e2d8;border-radius:9px;overflow:hidden}.rosary-progress span{display:block;height:100%;background:#c7a66a;transition:width .2s}.rosary-card{padding:clamp(25px,5vw,48px)}.rosary-card h3{font:500 30px 'Playfair Display',Georgia,serif;color:#101d35;margin:12px 0}.rosary-card>p:not(.module-eyebrow){font-size:15px;line-height:1.9;color:#5b6677;max-width:690px}.rosary-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:30px;padding-top:22px;border-top:1px solid #eee9e0}.rosary-actions>span{font-size:12px;color:#7b8492}.button{border:0;cursor:pointer}.button:disabled{opacity:.5;cursor:not-allowed}.mystery-caption{font-size:12px;color:#9a7a43!important}.save-note{text-align:center;margin-top:16px}.module-footer{text-align:center;padding:25px;background:#101d35;color:#aeb8c8;font-size:11px}@media(max-width:700px){.prayer-layout{grid-template-columns:1fr}.prayer-list{padding:18px}.prayer-reading h2{font-size:30px}.rosary-topline{align-items:flex-start}.mystery-picker button{flex:1 1 42%}.rosary-actions{align-items:flex-start;flex-direction:column}.rosary-counter{align-items:flex-start;flex-direction:column;gap:8px}.rosary-progress{width:100%;flex:none}.module-tabs button{flex:1;padding:11px 8px;font-size:11px}}
       `}</style>
     </main>
   );
