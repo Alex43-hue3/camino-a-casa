@@ -27,18 +27,6 @@ const mysteries = {
 type MysteryKey = keyof typeof mysteries;
 type RosaryProgress = { mystery: MysteryKey; step: number; decade: number; beads: number };
 
-const rosarySteps = [
-  "Señal de la cruz y Credo",
-  "Padre Nuestro",
-  "Tres Ave Marías",
-  "Gloria",
-  "Anunciar el primer misterio",
-  "Padre Nuestro",
-  "Diez Ave Marías",
-  "Gloria y oración de Fátima",
-  "Anunciar el siguiente misterio"
-];
-
 const initialProgress: RosaryProgress = { mystery: "gozosos", step: 0, decade: 0, beads: 0 };
 
 export default function OracionesPage() {
@@ -86,7 +74,7 @@ export default function OracionesPage() {
 
   function markBead() { setProgress(p => { const target = p.step === 2 ? 4 : p.step === 6 ? 15 + p.decade * 11 : p.beads; return p.beads < target ? { ...p, beads: p.beads + 1 } : p; }); }
   function resetRosary() { setProgress(initialProgress); }
-  function chooseMystery(value: MysteryKey) { setProgress({ mystery: value, step: 0, decade: 0 }); }
+  function chooseMystery(value: MysteryKey) { setProgress({ mystery: value, step: 0, decade: 0, beads: 0 }); }
 
   return (
     <main className="module-shell">
