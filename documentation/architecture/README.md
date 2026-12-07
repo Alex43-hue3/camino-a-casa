@@ -1,50 +1,67 @@
-# Arquitectura inicial — Camino a casa
+# Arquitectura y decisiones — Camino a casa
 
-## Objetivo
+## Principios
+- Aplicación gratuita; las donaciones son voluntarias y nunca desbloquean funciones.
+- El texto bíblico, las lecturas litúrgicas, audios e imágenes deben tener fuente y derechos de uso verificados.
+- Ninguna pantalla debe presentar contenido incompleto o ficticio como real.
+- Los datos personales deben estar aislados por usuario en el backend.
+- Una función no se considera completa por existir su interfaz: requiere integración y pruebas.
 
-Construir una aplicación católica gratuita, accesible y multiplataforma. Las donaciones son voluntarias y nunca condicionan el acceso a las funciones.
+## Estado del repositorio
+La aplicación existente es Next.js 15 + React 19 + TypeScript. La base inicial no incluía API, base de datos ni aplicación móvil. Para evitar una migración destructiva, se mantiene la web actual mientras se desarrollan contratos y servicios compartidos. La arquitectura final deberá consolidarse en un monorepo cuando API y móvil se incorporen.
 
-## Estructura prevista
+## Arquitectura objetivo (no desplegada todavía)
+- `apps/web`: cliente web Next.js.
+- `apps/mobile`: cliente iOS/Android con React Native + Expo.
+- `apps/admin`: panel Next.js independiente, protegido por RBAC.
+- `apps/api`: API TypeScript (NestJS recomendado) para autenticación, contenido, usuarios, progreso y pagos.
+- `packages/domain`: tipos, validaciones y reglas de negocio compartidas.
+- `database`: esquema Prisma y migraciones MySQL.
+- Almacenamiento local móvil: SQLite/archivos para lectura offline y cola de sincronización.
+- Producción: servidor propio detrás de HTTPS, proxy inverso, backups y monitorización.
 
-- `src/app`: aplicación web y rutas de interfaz.
-- `src/components`: componentes reutilizables.
-- `src/lib`: utilidades y configuración compartida.
-- `src/services`: comunicación con servicios y API.
-- `backend/api`: API central para web y Android.
-- `database`: esquema, migraciones y datos iniciales de MySQL.
-- `apps/android`: cliente Android.
-- `apps/admin`: panel administrativo.
-- `content`: metadatos y contenidos con derechos de uso verificados.
-- `documentation`: arquitectura, decisiones, instalación y pruebas.
+## Módulos y estado real
+| Módulo | Estado | Alcance actual |
+|---|---|---|
+| Inicio | Parcial | Página visual; no consume perfil ni progreso real. |
+| Catálogo bíblico | Parcial | Índice de 73 libros y capítulos; no incluye texto bíblico. |
+| Lector, búsqueda y resaltado | Bloqueado | Requiere traducción completa con licencia y modelo de versículos. |
+| Audio bíblico | Bloqueado | Requiere archivos/proveedor autorizados y reproductor nativo. |
+| Liturgia diaria | Parcial | Fecha local dinámica; sin leccionario oficial conectado. |
+| Oraciones | Parcial | Biblioteca inicial, búsqueda y copia local. |
+| Rosario | Parcial | Misterios, guía paso a paso y avance en localStorage; falta audio y pruebas de dispositivo. |
+| Notas y favoritos | Parcial | CRUD y colecciones en localStorage; sin cuenta ni sincronización. |
+| Planes de lectura | Pendiente | Sin motor de planes ni progreso real. |
+| Estudios bíblicos | Pendiente | Sin corpus editorial validado. |
+| Mi camino/progreso | Parcial | Notas y colecciones; estadísticas aún no calculadas. |
+| Offline | No disponible | No hay descarga de Biblia/audio. |
+| Perfil y autenticación | Pendiente | No hay API ni cuentas. |
+| Donaciones | Pendiente | No hay proveedor ni aceptación de pagos. |
+| Panel administrativo | Pendiente | No existe todavía. |
+| Android/iOS | Pendiente | No existe todavía proyecto Expo ni paquete instalable. |
 
-La estructura se ampliará por etapas, evitando duplicar lógica entre clientes.
+## Datos y contenido
+### Biblia
+El índice católico enumera 73 libros y capítulos. La numeración puede variar en algunas ediciones, especialmente Ester y Daniel; al seleccionar una edición se debe fijar una convención y mapear sus versículos. Antes de importar: identificar titular y edición exacta; obtener licencia escrita para reproducción, almacenamiento, búsqueda y distribución web/móvil; conservar atribución y restricciones; validar libros, capítulos, versículos y referencias. No se deben poblar fragmentos sin permiso.
 
-## Decisiones técnicas iniciales
+### Liturgia
+Se necesita calendario litúrgico y lecturas oficiales aplicables a México, incluyendo solemnidades, fiestas, memorias, ciclos y celebraciones locales. Cada registro debe almacenar fecha, calendario, ciclo, celebración, color, referencias y fuente. No se deben generar lecturas aleatorias ni reutilizar textos de otra fecha.
 
-- Web: Next.js, React y TypeScript.
-- Aplicación Android: React Native con Expo (fase posterior).
-- API central: Node.js/TypeScript (fase posterior).
-- Base de datos de producción: MySQL.
-- Repositorio: GitHub.
-- Despliegue final: servidor propio, con configuración segura.
+### Audio y recursos
+Cada archivo requiere procedencia, titular, licencia, atribución, permiso de descarga y territorios/plataformas autorizados.
 
-## Reglas de calidad
+## Seguridad objetivo
+- Autenticación con sesiones/tokens de vida corta y rotación segura.
+- Hash de contraseñas con algoritmo moderno (Argon2id recomendado).
+- RBAC para panel y endpoints administrativos.
+- Autorización a nivel de recurso: ningún usuario puede leer/escribir datos de otro.
+- Validación de entrada, rate limiting, protección CSRF cuando aplique y cabeceras seguras.
+- Secretos sólo en variables del entorno/gestor de secretos; nunca en Git.
+- Webhooks de pago firmados e idempotentes.
+- Auditoría administrativa y backups cifrados con restauración probada.
 
-1. No publicar secretos, contraseñas, tokens ni archivos `.env`.
-2. Toda función debe tener estados de carga, vacío y error cuando corresponda.
-3. Los cambios de base de datos deben tener migraciones.
-4. Las funciones críticas deben tener pruebas automatizadas.
-5. No declarar una versión lista sin instalación limpia, comprobación de tipos, lint, compilación y pruebas funcionales.
-6. No incorporar textos bíblicos, audios, imágenes ni recursos de terceros sin verificar los derechos de uso de la edición o archivo exacto.
+## Calidad y salida a producción
+La CI actual ejecuta instalación, lint, comprobación de tipos y build. Eso no sustituye pruebas de API, seguridad, persistencia, accesibilidad, offline ni dispositivos reales. La publicación requiere migraciones reproducibles, aislamiento de datos, pruebas E2E, verificación de licencias y privacidad, pruebas Android/iPhone, dominio, HTTPS y monitorización.
 
-## Pendientes que bloquean la publicación completa
-
-- Seleccionar y documentar la traducción bíblica y sus permisos de distribución.
-- Confirmar proveedor de audio y derechos de reproducción/descarga.
-- Confirmar proveedor de pagos para donaciones voluntarias y su configuración legal.
-- Definir dominio, servidor, copias de seguridad y política de privacidad.
-- Realizar pruebas en dispositivos Android reales y en el servidor de producción.
-
-## Estado
-
-Esta primera entrega establece el esqueleto visual y la configuración inicial de la web. No representa todavía una aplicación completa ni una versión lista para producción.
+## Decisiones pendientes
+No se ha fijado una traducción bíblica, proveedor litúrgico, proveedor de audio, pasarela de donaciones, dominio ni servidor de producción. No hay archivo de entorno definitivo hasta construir los adaptadores correspondientes.
