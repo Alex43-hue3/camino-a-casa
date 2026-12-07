@@ -22,7 +22,7 @@ Abre http://localhost:3000.
 ## Funciones implementadas en esta etapa
 - Índice bíblico: catálogo de 73 libros católicos y selector de capítulos. El texto de la traducción bíblica no está integrado todavía.
 - Oraciones: biblioteca inicial de oraciones y búsqueda.
-- Santo Rosario: guía de los cuatro grupos de misterios; avance guardado localmente.
+- Santo Rosario: guía de los cuatro grupos de misterios, contador individual de 59 cuentas y avance guardado localmente.
 - Mi camino: notas editables y colecciones de versículos guardadas en el navegador.
 - Lecturas del día: fecha local dinámica y aviso explícito mientras no exista una fuente litúrgica oficial verificada.
 - Diseño web: identidad azul marino, dorado y crema con adaptación responsive inicial.
