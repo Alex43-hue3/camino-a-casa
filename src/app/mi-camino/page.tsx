@@ -8,6 +8,7 @@ type Favorite = { id: string; reference: string; text: string; collection: strin
 
 const NOTES_KEY = "camino-a-casa:notes:v1";
 const FAVORITES_KEY = "camino-a-casa:favorites:v1";
+const COLLECTIONS_KEY = "camino-a-casa:collections:v1";
 const categories = ["Reflexión", "Estudio bíblico", "Oración", "Gratitud", "Personal"];
 
 function makeId() { return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
@@ -32,8 +33,10 @@ export default function MiCaminoPage() {
     try {
       const savedNotes = localStorage.getItem(NOTES_KEY);
       const savedFavorites = localStorage.getItem(FAVORITES_KEY);
+      const savedCollections = localStorage.getItem(COLLECTIONS_KEY);
       if (savedNotes) setNotes(JSON.parse(savedNotes) as Note[]);
       if (savedFavorites) setFavorites(JSON.parse(savedFavorites) as Favorite[]);
+      if (savedCollections) { const parsedCollections = JSON.parse(savedCollections) as string[]; if (Array.isArray(parsedCollections) && parsedCollections.includes("Favoritos")) setCollections(parsedCollections); }
     } catch { /* Los datos corruptos no deben impedir abrir el módulo. */ }
     setReady(true);
   }, []);
@@ -43,8 +46,9 @@ export default function MiCaminoPage() {
     try {
       localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+      localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
     } catch { /* Si se agota el almacenamiento, la sesión sigue activa. */ }
-  }, [notes, favorites, ready]);
+  }, [notes, favorites, collections, ready]);
 
   const filteredNotes = useMemo(() => notes.filter(note => [note.title, note.body, note.reference, note.category].join(" ").toLocaleLowerCase("es").includes(search.toLocaleLowerCase("es"))).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt)), [notes, search]);
   const filteredFavorites = useMemo(() => favorites.filter(item => [item.reference,item.text,item.collection].join(" ").toLocaleLowerCase("es").includes(search.toLocaleLowerCase("es"))), [favorites, search]);
@@ -66,7 +70,21 @@ export default function MiCaminoPage() {
   }
   function addCollection() {
     const name = window.prompt("Nombre de la nueva colección");
-    if (name?.trim() && !collections.some(item => item.toLocaleLowerCase("es") === name.trim().toLocaleLowerCase("es"))) setCollections(items => [...items, name.trim()]);
+    if (name?.trim() && !collections.some(item => item.toLocaleLowerCase("es") === name.trim().toLocaleLowerCase("es"))) { setCollections(items => [...items, name.trim()]); setCollection(name.trim()); }
+  }
+  function renameCollection() {
+    const name = window.prompt("Nuevo nombre de la colección", collection);
+    if (!name?.trim() || collections.some(item => item !== collection && item.toLocaleLowerCase("es") === name.trim().toLocaleLowerCase("es"))) return;
+    setCollections(items => items.map(item => item === collection ? name.trim() : item));
+    setFavorites(items => items.map(item => item.collection === collection ? { ...item, collection: name.trim() } : item));
+    setCollection(name.trim());
+  }
+  function deleteCollection() {
+    if (collection === "Favoritos" || !window.confirm("¿Eliminar esta colección? Los versículos se moverán a Favoritos.")) return;
+    const removed = collection;
+    setCollections(items => items.filter(item => item !== removed));
+    setFavorites(items => items.map(item => item.collection === removed ? { ...item, collection: "Favoritos" } : item));
+    setCollection("Favoritos");
   }
   function removeFavorite(id: string) { setFavorites(items => items.filter(item => item.id !== id)); }
   function moveFavorite(id: string, next: string) { setFavorites(items => items.map(item => item.id === id ? { ...item, collection: next } : item)); }
@@ -92,7 +110,7 @@ export default function MiCaminoPage() {
           <input className="search-field" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar en tus notas…"/>
           <div className="note-grid">{filteredNotes.map(note => <article className="note-card" key={note.id}><div className="note-meta"><span>{note.category}</span><time dateTime={note.updatedAt}>{new Intl.DateTimeFormat("es-MX",{dateStyle:"medium"}).format(new Date(note.updatedAt))}</time></div><h3>{note.title}</h3>{note.reference && <p className="note-reference">{note.reference}</p>}<p className="note-body">{note.body}</p><div className="note-actions"><button onClick={() => editNote(note)}>Editar</button><button onClick={() => deleteNote(note.id)}>Eliminar</button></div></article>)}{ready && filteredNotes.length === 0 && <p className="empty-state">{notes.length ? "No hay notas que coincidan con tu búsqueda." : "Aún no tienes notas. Escribe tu primera reflexión arriba."}</p>}</div>
         </> : <>
-          <div className="favorite-editor"><div><p className="path-eyebrow">GUARDA LA PALABRA</p><h2>Añadir un versículo</h2></div><label>Referencia<input value={favoriteReference} onChange={e => setFavoriteReference(e.target.value)} placeholder="Ej. Juan 3, 16"/></label><label>Texto del versículo<textarea rows={3} value={favoriteText} onChange={e => setFavoriteText(e.target.value)} placeholder="Copia aquí el texto de tu traducción bíblica…"/></label><div className="collection-row"><label>Colección<select value={collection} onChange={e => setCollection(e.target.value)}>{collections.map(item => <option key={item}>{item}</option>)}</select></label><button className="cancel-edit" onClick={addCollection} type="button">+ Nueva colección</button></div><button className="save-button" onClick={saveFavorite}>Guardar versículo</button></div>
+          <div className="favorite-editor"><div><p className="path-eyebrow">GUARDA LA PALABRA</p><h2>Añadir un versículo</h2></div><label>Referencia<input value={favoriteReference} onChange={e => setFavoriteReference(e.target.value)} placeholder="Ej. Juan 3, 16"/></label><label>Texto del versículo<textarea rows={3} value={favoriteText} onChange={e => setFavoriteText(e.target.value)} placeholder="Copia aquí el texto de tu traducción bíblica…"/></label><div className="collection-row"><label>Colección<select value={collection} onChange={e => setCollection(e.target.value)}>{collections.map(item => <option key={item}>{item}</option>)}</select></label><div className="collection-actions"><button className="cancel-edit" onClick={addCollection} type="button">+ Nueva</button><button className="cancel-edit" onClick={renameCollection} type="button">Renombrar</button><button className="cancel-edit" onClick={deleteCollection} type="button" disabled={collection === "Favoritos"}>Eliminar</button></div></div><button className="save-button" onClick={saveFavorite}>Guardar versículo</button></div>
           <div className="list-heading"><h2>Mis colecciones</h2><span>{favorites.length} versículos</span></div>
           <input className="search-field" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por texto, referencia o colección…"/>
           <div className="favorite-grid">{filteredFavorites.map(item => <article className="favorite-card" key={item.id}><div className="favorite-top"><span>✦ {item.reference}</span><button onClick={() => removeFavorite(item.id)} aria-label={`Eliminar ${item.reference}`}>×</button></div><p>“{item.text}”</p><select value={item.collection} onChange={e => moveFavorite(item.id,e.target.value)} aria-label={`Colección de ${item.reference}`}>{collections.map(name => <option key={name}>{name}</option>)}</select></article>)}{ready && filteredFavorites.length === 0 && <p className="empty-state">{favorites.length ? "No hay versículos que coincidan con tu búsqueda." : "Todavía no has guardado versículos. Añade uno para crear tu colección personal."}</p>}</div>
