@@ -1,0 +1,114 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap");
+
+:root {
+  --navy: #101d35;
+  --navy-soft: #192b49;
+  --gold: #c7a66a;
+  --gold-light: #e4cf9f;
+  --cream: #f7f5ef;
+  --ink: #172238;
+  --muted: #aab3c2;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "DM Sans", Arial, sans-serif;
+}
+a { color: inherit; text-decoration: none; }
+.topbar {
+  height: 82px;
+  padding: 0 clamp(24px, 7vw, 112px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--navy);
+  color: white;
+  border-bottom: 1px solid rgba(228, 207, 159, .18);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.brand i { color: var(--gold-light); font-style: normal; }
+.brand-mark { color: var(--gold-light); font-size: 25px; }
+.topnav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); font-size: 13px; color: #d6dce6; }
+.topnav a:hover, .text-link:hover { color: var(--gold-light); }
+.nav-action { border: 1px solid rgba(228,207,159,.55); padding: 11px 17px; border-radius: 3px; }
+.hero {
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  padding: 76px clamp(24px, 10vw, 160px);
+  overflow: hidden;
+  color: white;
+  background: radial-gradient(ellipse at 78% 52%, #263d60 0%, transparent 43%), linear-gradient(112deg, #101d35 0%, #142744 100%);
+}
+.hero-content { max-width: 610px; position: relative; z-index: 1; }
+.eyebrow { color: var(--gold-light); font-size: 10px; letter-spacing: .2em; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.eyebrow span { width: 25px; height: 1px; background: var(--gold); }
+.hero h1, .welcome h2 { font: 500 clamp(42px, 5vw, 68px)/1.12 "Playfair Display", Georgia, serif; letter-spacing: -.035em; margin: 25px 0 20px; }
+.hero h1 em, .welcome h2 em { color: var(--gold-light); font-weight: 500; }
+.hero-copy { max-width: 440px; color: #c3ccda; font-size: 15px; line-height: 1.9; }
+.hero-actions { display: flex; align-items: center; gap: 28px; margin-top: 34px; }
+.button { display: inline-flex; align-items: center; gap: 22px; padding: 15px 19px; font-size: 12px; font-weight: 700; border-radius: 3px; }
+.button-primary { background: var(--gold); color: #172238; }
+.button-primary:hover { background: var(--gold-light); }
+.text-link { font-size: 12px; color: #e0e5ed; }
+.free-note { margin-top: 27px; font-size: 11px; color: #9eabc0; }
+.hero-art { min-height: 350px; position: relative; display: grid; place-items: center; }
+.art-orbit { position: absolute; border: 1px solid rgba(228,207,159,.22); border-radius: 50%; transform: rotate(-24deg); }
+.orbit-one { width: min(34vw, 390px); height: min(34vw, 390px); }
+.orbit-two { width: min(27vw, 310px); height: min(27vw, 310px); border-color: rgba(228,207,159,.34); }
+.art-star { position: absolute; top: 17%; right: 22%; color: var(--gold-light); font-size: 31px; }
+.art-cross { color: var(--gold-light); font: 500 145px/1 "Playfair Display", Georgia, serif; text-shadow: 0 0 55px rgba(199,166,106,.28); }
+.art-horizon { position: absolute; bottom: 16%; width: 78%; height: 1px; background: linear-gradient(90deg, transparent, rgba(228,207,159,.7), transparent); }
+.art-caption { position: absolute; bottom: 9%; color: #b7c1d0; font-size: 9px; letter-spacing: .28em; }
+.welcome { padding: 82px clamp(24px, 12vw, 190px) 48px; display: flex; justify-content: space-between; align-items: end; gap: 48px; }
+.eyebrow.dark { color: #9c7c43; }
+.welcome h2 { color: var(--navy); font-size: clamp(34px, 4vw, 48px); margin: 17px 0 0; }
+.welcome h2 em { color: #9d7b43; }
+.welcome-copy { max-width: 390px; color: #667184; font-size: 14px; line-height: 1.9; margin-bottom: 5px; }
+.section-grid { padding: 22px clamp(24px, 12vw, 190px) 92px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.section-card { min-height: 205px; padding: 25px 22px; background: #fff; border: 1px solid #e9e5dc; position: relative; transition: transform .2s ease, box-shadow .2s ease; }
+.section-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(16,29,53,.08); }
+.card-number { color: #a78a58; font-size: 10px; letter-spacing: .12em; }
+.card-arrow { position: absolute; top: 23px; right: 22px; color: #9c7c43; }
+.section-card h3 { font: 600 23px "Playfair Display", Georgia, serif; color: var(--navy); margin: 43px 0 9px; }
+.section-card p { color: #778091; font-size: 12px; line-height: 1.7; margin: 0; }
+.footer { min-height: 90px; padding: 24px clamp(24px, 7vw, 112px); background: #0b172b; color: #aeb8c8; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; }
+.footer-brand { color: white; font-size: 11px; }
+.footer p { margin: 0; }
+@media (max-width: 850px) {
+  .hero { grid-template-columns: 1fr; padding-top: 70px; }
+  .hero-art { min-height: 240px; margin-top: 25px; }
+  .orbit-one { width: 245px; height: 245px; }
+  .orbit-two { width: 190px; height: 190px; }
+  .art-cross { font-size: 110px; }
+  .welcome { align-items: start; flex-direction: column; gap: 12px; }
+  .section-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .topbar { height: auto; min-height: 74px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 14px; padding-top: 14px; padding-bottom: 14px; }
+  .topnav { width: 100%; overflow-x: auto; gap: 20px; padding-bottom: 3px; white-space: nowrap; }
+  .nav-action { padding: 7px 10px; }
+  .hero { min-height: auto; padding: 58px 25px 45px; }
+  .hero h1 { font-size: 43px; }
+  .hero-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .hero-art { min-height: 210px; }
+  .welcome { padding: 58px 25px 30px; }
+  .section-grid { padding: 15px 25px 60px; grid-template-columns: 1fr; }
+  .section-card { min-height: 170px; }
+  .footer { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
